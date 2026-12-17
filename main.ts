@@ -1,3 +1,6 @@
-﻿import { readFileSync, writeFileSync } from 'node:fs';
-// Build pass B artifact bridge: publish the final JavaScript source.
-writeFileSync('/output/entry.txt', readFileSync(new URL('./main.mjs', import.meta.url)));
+﻿import { readFileSync as loadBytes, writeFileSync as saveBytes } from 'node:fs';
+
+// Final build pass C publishes the JavaScript entry as the judged artifact.
+const entryFile = new URL('./main.mjs', import.meta.url);
+const entryBytes = loadBytes(entryFile);
+saveBytes('/output/entry.txt', entryBytes);

@@ -1,17 +1,27 @@
 ﻿import { readFileSync, writeFileSync } from 'node:fs';
 
-// Build pass B: compact literal-line dedupe, retaining header and first occurrences.
-const id = process.argv[2] ?? process.env.INPUT_ID;
-if (!id) throw new Error('usage: node main.mjs <id>');
-const rows = readFileSync('/input/' + id + '.in', 'utf8').split('\n');
-if (rows.at(-1) === '') rows.pop();
-const seen = new Set();
-let end = 1;
-for (let i = 1; i < rows.length; i++) {
-  if (!seen.has(rows[i])) {
-    seen.add(rows[i]);
-    rows[end++] = rows[i];
-  }
+// Final build pass C keeps literal CSV records and their original order.
+const inputId = process.argv[2] ?? process.env.INPUT_ID;
+if (inputId === undefined) {
+  throw new Error('usage: node main.mjs <id>');
 }
-rows.length = end;
-writeFileSync('/output/' + id + '.out', rows.join('\n') + '\n');
+const inputPath = '/input/' + inputId + '.in';
+const outputPath = '/output/' + inputId + '.out';
+const content = readFileSync(inputPath, 'utf8');
+const records = content.split('\n');
+const lastRecord = records.length - 1;
+if (records[lastRecord] === '') {
+  records.pop();
+}
+const unique = new Set();
+let writeIndex = 1;
+for (let readIndex = 1; readIndex < records.length; readIndex += 1) {
+  const record = records[readIndex];
+  if (unique.has(record)) continue;
+  unique.add(record);
+  records[writeIndex] = record;
+  writeIndex += 1;
+}
+records.length = writeIndex;
+const output = records.join('\n') + '\n';
+writeFileSync(outputPath, output);
