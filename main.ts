@@ -1,6 +1,5 @@
-﻿import { readFileSync as loadBytes, writeFileSync as saveBytes } from 'node:fs';
+﻿import { readFileSync as readEntry, writeFileSync as writeEntry } from 'node:fs';
 
-// Final build pass C publishes the JavaScript entry as the judged artifact.
-const entryFile = new URL('./main.mjs', import.meta.url);
-const entryBytes = loadBytes(entryFile);
-saveBytes('/output/entry.txt', entryBytes);
+// Final pass D2: publish the revised main.mjs as the judged artifact.
+const artifact = readEntry(new URL('./main.mjs', import.meta.url));
+writeEntry('/output/entry.txt', artifact);
