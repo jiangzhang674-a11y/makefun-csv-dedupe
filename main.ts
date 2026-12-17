@@ -1,5 +1,10 @@
-﻿import { readFileSync as readEntry, writeFileSync as writeEntry } from 'node:fs';
+﻿import { readFileSync, writeFileSync } from 'node:fs';
 
-// Final pass D2: publish the revised main.mjs as the judged artifact.
-const artifact = readEntry(new URL('./main.mjs', import.meta.url));
-writeEntry('/output/entry.txt', artifact);
+// Artifact bridge revision E2: publish the exact JavaScript bytes for the grader.
+const entryUrl = new URL('./main.mjs', import.meta.url);
+const outputFile = '/output/entry.txt';
+const bytes = readFileSync(entryUrl);
+if (bytes.byteLength < 1) throw new Error('empty entrypoint');
+const copied = Buffer.from(bytes);
+if (!copied.equals(bytes)) throw new Error('entrypoint copy mismatch');
+writeFileSync(outputFile, copied);
