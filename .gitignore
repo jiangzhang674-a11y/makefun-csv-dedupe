@@ -1,0 +1,12 @@
+/.tmp/
+/evidence/
+/kit/
+/test-run/
+/*.tar.gz
+/*.log
+/skill*.md
+/*-help.txt
+/requirements.current.json
+/bundle-discovery.json
+/last.txt
+/prepare.cjs

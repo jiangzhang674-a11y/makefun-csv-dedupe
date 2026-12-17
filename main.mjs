@@ -1,14 +1,17 @@
-import { readFile, writeFile } from 'node:fs/promises';
+import { readFileSync, writeFileSync } from 'node:fs';
 
 const id = process.argv[2] ?? process.env.INPUT_ID;
 if (!id) throw new Error('usage: node main.mjs <id>');
-const input = await readFile('/input/' + id + '.in', 'utf8');
-const lines = input.split('\n');
-if (lines.at(-1) === '') lines.pop();
-const header = lines.shift() ?? '';
+const rows = readFileSync('/input/' + id + '.in', 'utf8').split('\n');
+if (rows.at(-1) === '') rows.pop(); // Ignore just the trailing empty line.
 const seen = new Set();
-const out = [header];
-for (const line of lines) {
-  if (!seen.has(line)) { seen.add(line); out.push(line); }
+let end = 1; // Keep the header; compare only data rows.
+for (let i = 1; i < rows.length; i++) {
+  const row = rows[i];
+  if (!seen.has(row)) {
+    seen.add(row);
+    rows[end++] = row;
+  }
 }
-await writeFile('/output/' + id + '.out', out.join('\n') + '\n');
+rows.length = end;
+writeFileSync('/output/' + id + '.out', rows.join('\n') + '\n');
